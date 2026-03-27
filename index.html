@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Safe Chat - 1v1 Video Chat</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    
+    <!-- Agora Web SDK -->
+    <script src="https://download.agora.io/sdk/release/AgoraRTC_N.js"></script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="toast-container" class="toast-container"></div>
+    <div id="app">
+        <!-- 1. ONBOARDING / LOGIN SCREEN -->
+        <div id="screen-login" class="screen active">
+            <!-- Smooth animated dark gradient / subtle animation -->
+            <div class="bg-media animated-gradient-bg"></div>
+            <div class="overlay-gradient-heavy shadow-layer"></div>
+            
+            <div class="content-center">
+                <div class="brand-lockup flex-align-center gap-2 mb-6">
+                    <span class="material-symbols-rounded text-primary" style="font-size:64px;">video_camera_front</span>
+                </div>
+                <h1 class="hero-title mt-4">Safe Chat</h1>
+                <p class="hero-subtitle tagline mt-2">Safe & Real Video Chat Experience</p>
+                
+                <button class="btn primary-pill massive-btn shadow-btn pulse-glow mt-6" id="btn-login">
+                    <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" class="btn-icon">
+                    <span class="btn-text">Continue with Google</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. PROFILE SETUP SCREEN -->
+        <div id="screen-profile-setup" class="screen hidden">
+            <div class="bg-media animated-gradient-bg"></div>
+            <div class="overlay-gradient-heavy shadow-layer"></div>
+            <div class="glass-card setup-card">
+                <h2>Complete Your Profile</h2>
+                <p class="subtitle mt-2">Tell us a bit about yourself before chatting.</p>
+                <div class="form-group mt-4">
+                    <label>Display Name</label>
+                    <input type="text" id="input-name" placeholder="John Doe" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="input-gender" class="form-select">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="input-location" placeholder="City, Country" autocomplete="off" style="flex:1;">
+                        <button class="btn glass-btn icon-btn" id="btn-detect-gps" title="Auto-detect Location"><span class="material-symbols-rounded">my_location</span></button>
+                    </div>
+                </div>
+                <button class="btn primary-pill massive-btn full-width mt-6" id="btn-save-profile">Save & Continue</button>
+            </div>
+        </div>
+
+        <!-- 3. HOME SCREEN -->
+        <div id="screen-home" class="screen hidden">
+            <!-- Premium Background Media (Can be overridden by Admin) -->
+            <div id="home-custom-media-container">
+                <video class="bg-media" autoplay loop muted playsinline>
+                    <source src="https://cdn.pixabay.com/video/2023/10/22/186105-877073244_tiny.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="overlay-gradient-heavy" style="background: rgba(13,13,13,0.70);"></div>
+            
+            <div class="home-layout">
+                <!-- Top Header -->
+                <header class="home-header">
+                    <div class="brand-lockup flex-align-center gap-2">
+                        <span class="material-symbols-rounded text-primary" style="font-size:32px;">video_camera_front</span>
+                        <h2 style="font-weight: 800; font-size: 20px; letter-spacing: -0.5px;">Safe Chat</h2>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:16px;">
+                        <div class="notification-wrapper" style="position:relative;">
+                            <button class="btn icon-circle glass-btn" id="btn-notifications" style="width:44px; height:44px; position:relative;">
+                                <span class="material-symbols-rounded" style="font-size:24px;">notifications</span>
+                                <span class="badge-dot pulse-glow" id="badge-notifications" style="display:none; position:absolute; top:8px; right:12px;"></span>
+                            </button>
+                            <div class="notification-dropdown shadow-lg hidden" id="notification-dropdown">
+                                <div class="dropdown-header">
+                                    <h4>Notifications</h4>
+                                    <button class="btn text-btn" id="btn-read-all-notif" style="font-size:12px;">Mark All Read</button>
+                                </div>
+                                <div class="dropdown-body" id="notification-list">
+                                    <div class="text-secondary text-center mt-4 mb-4">You're all caught up!</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="profile-card glass-panel shadow-sm" style="margin:0;">
+                            <img src="" alt="Profile" id="home-profile-img" class="profile-img">
+                            <div class="profile-info">
+                                <h3 id="home-name">Loading...</h3>
+                                <p id="home-location">Location</p>
+                            </div>
+                            <div class="status-badge"><div class="dot online"></div> Online</div>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="content-center home-main-content">
+                    <h1 class="app-title pulse-glow-text" style="font-size: 48px;">Meet New People Instantly</h1>
+                    <p class="tagline">Safe, real, and global video chat</p>
+                    
+                    <button class="btn primary-pill super-massive-btn shadow-btn pulse-glow mt-6" id="btn-start-chat">
+                        <span class="material-symbols-rounded" style="font-size:32px;">video_call</span> Start Chat
+                    </button>
+                    
+                    <div class="home-secondary-actions mt-6">
+                        <button class="btn glass-btn pill large-btn" id="btn-edit-profile">
+                            <span class="material-symbols-rounded">edit</span> Edit Profile
+                        </button>
+                        <button class="btn glass-btn pill large-btn" id="btn-preferences">
+                            <span class="material-symbols-rounded">tune</span> Preferences
+                        </button>
+                        <button class="btn glass-btn pill large-btn" id="btn-open-inbox" style="position:relative;">
+                            <span class="material-symbols-rounded">inbox</span> Inbox
+                            <span class="badge-dot" id="global-inbox-badge" style="display:none;"></span>
+                        </button>
+                        <button class="btn glass-btn pill danger-text large-btn" id="btn-logout" aria-label="Log Out">
+                            <span class="material-symbols-rounded">logout</span> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. VIDEO CHAT SCREEN -->
+        <div id="screen-chat" class="screen hidden">
+            <!-- Background Layer -->
+            <div class="video-container bg-hidden" id="remote-video-container">
+                <div class="placeholder-bg remote" id="remote-video-bg"></div>
+                <div class="video-overlay-gradient bottom-gradient"></div>
+            </div>
+
+            <!-- Self Video Top Right (z-index 30) -->
+            <div class="self-video-preview draggable-resizable" id="self-video">
+                <div class="drag-handle" id="drag-handle"><span class="material-symbols-rounded">drag_indicator</span></div>
+                <div class="placeholder-bg local" id="local-video-bg"></div>
+            </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Controls -->
+            <div class="chat-bottom-controls">
+                <div class="secondary-controls">
+                    <button class="btn danger-outlined pill massive-btn" id="btn-report">
+                        <span class="material-symbols-rounded">flag</span> Report
+                    </button>
+                    <button class="btn secondary-outlined pill massive-btn" id="btn-block">
+                        <span class="material-symbols-rounded">block</span> Block
+                    </button>
+                    
+                    <button class="btn glass-btn pill massive-btn shadow-sm" id="btn-open-chat">
+                        <span class="material-symbols-rounded">chat</span> Chat
+                    </button>
+
+                    <button class="btn primary-pill massive-btn shadow-btn" id="btn-next">
+                        Next <span class="material-symbols-rounded">arrow_forward</span>
+                    </button>
+                </div>
+                <div class="primary-controls mt-4">
+                    <button class="btn icon-circle glass-btn large-circle-btn" id="btn-mute" aria-label="Mute Audio">
+                        <span class="material-symbols-rounded">mic</span>
+                    </button>
+                    <button class="btn icon-circle danger-solid super-huge-btn" id="btn-end-call" aria-label="End Call">
+                        <span class="material-symbols-rounded" style="font-size:36px;">call_end</span>
+                    </button>
+                    <button class="btn icon-circle glass-btn large-circle-btn" id="btn-switch-camera" aria-label="Switch Camera">
+                        <span class="material-symbols-rounded">flip_camera_ios</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- INLINE CHAT PANEL -->
+            <div class="inline-chat-panel hidden" id="inline-chat-panel">
+                <div class="chat-sheet-header">
+                    <h3>Live Chat</h3>
+                    <button class="icon-btn text-secondary" id="btn-close-chat" aria-label="Close Chat">
+                        <span class="material-symbols-rounded">close</span>
+                    </button>
+                </div>
+                
+                <div class="chat-messages" id="chat-messages-container"></div>
+                
+                <div class="emoji-picker hidden" id="emoji-picker"></div>
+                
+                <div class="chat-input-area border-top">
+                    <button class="icon-btn text-secondary" id="btn-toggle-emoji" aria-label="Emojis">
+                        <span class="material-symbols-rounded">mood</span>
+                    </button>
+                    <input type="text" id="chat-input-text" placeholder="Type a message..." autocomplete="off">
+                    <button class="btn primary-pill icon-btn" id="btn-send-message" aria-label="Send">
+                        <span class="material-symbols-rounded">send</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive State Overlay (z-index 50) -->
+            <div id="overlay-state" class="overlay-state hidden">
+                <div class="state-content">
+                    <div id="state-icon-container" class="hidden brand-icon-large mt-2">
+                        <span class="material-symbols-rounded" id="state-icon" style="font-size: 64px;">person_off</span>
+                    </div>
+                    <div class="spinner large-spinner" id="state-spinner"></div>
+                    
+                    <h2 class="mt-4" id="state-text">Finding someone...</h2>
+                    <p class="subtitle mt-2" id="state-subtext">This may take a few seconds</p>
+                    
+                    <button class="btn primary-pill massive-btn mt-6 hidden" id="btn-device-retry">
+                        <span class="material-symbols-rounded">videocam</span> Enable Camera & Mic
+                    </button>
+                    <button class="btn secondary-outlined pill massive-btn mt-4 hidden" id="btn-cancel-match">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Match Preferences Modal -->
+    <div class="modal-overlay" id="preferences-modal">
+        <div class="modal-content" style="max-width:440px; transform:translateY(0) !important;">
+            <div class="modal-header">
+                <h3>Match Preferences</h3>
+                <button class="btn icon-btn glass-btn" id="btn-close-preferences"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body" style="text-align:left;">
+                <p class="text-secondary mb-4" style="font-size:13px;">Tune these settings to accurately map against other dynamically available users.</p>
+                <div class="form-group mt-0">
+                    <label>Preferred Gender</label>
+                    <select id="pref-gender" class="form-select">
+                        <option value="all">Everyone</option>
+                        <option value="male">Male Only</option>
+                        <option value="female">Female Only</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Preferred Location</label>
+                    <select id="pref-location" class="form-select">
+                        <option value="global">Global (Anywhere)</option>
+                        <option value="same country">Same Country Only</option>
+                    </select>
+                </div>
+                <button class="btn primary-pill massive-btn full-width mt-6" id="btn-save-preferences">Update Filters</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Guidelines Modal -->
+    <div class="modal-overlay" id="guidelines-modal">
+        <div class="modal-content" style="max-width:480px;">
+            <div class="modal-header">
+                <h3>Community Guidelines</h3>
+            </div>
+            <div class="modal-body" style="text-align:left;">
+                <p class="text-secondary mb-4" style="font-size:14px; line-height: 1.5;">To keep Safe Chat secure for everyone, please agree to our core rules:</p>
+                <ul class="text-primary mb-4" style="font-size:14px; line-height: 1.6; padding-left:20px; color:#fff;">
+                    <li>Be respectful and kind to others.</li>
+                    <li>No nudity, graphic content, or explicit behavior.</li>
+                    <li>Do not share private information.</li>
+                    <li>Users reported multiple times will be automatically banned.</li>
+                </ul>
+                <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; margin-bottom: 20px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                        <input type="checkbox" id="check-guidelines" style="width:18px; height:18px; margin:0; flex-shrink:0;">
+                        <span style="font-size:13px;">I have read and agree to the guidelines and privacy policy.</span>
+                    </label>
+                </div>
+                <button class="btn primary-pill massive-btn full-width" id="btn-accept-guidelines" disabled style="opacity:0.5;">Accept & Continue</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Inbox Sidebar -->
+    <div class="inbox-sidebar" id="inbox-sidebar">
+        <div class="inbox-header">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <span class="material-symbols-rounded text-primary" style="font-size:28px;">hub</span>
+                <h3 style="margin:0;">Social Hub</h3>
+            </div>
+            <button class="btn icon-btn glass-btn" id="btn-close-inbox"><span class="material-symbols-rounded">close</span></button>
+        </div>
+        <div class="inbox-tabs">
+            <button class="inbox-tab active" data-tab="tab-chats">Chats <span class="badge" id="badge-chats">0</span></button>
+            <button class="inbox-tab" data-tab="tab-requests">Requests <span class="badge" id="badge-requests">0</span></button>
+        </div>
+        <div class="inbox-content">
+            <div id="tab-chats" class="tab-pane active">
+                <div class="feed-list" id="feed-chats"><div class="text-secondary text-center mt-6">Loading conversations...</div></div>
+            </div>
+            <div id="tab-requests" class="tab-pane">
+                <div class="feed-list" id="feed-requests"><div class="text-secondary text-center mt-6">Loading requests...</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stay Connected Toast -->
+    <div class="stay-connected-toast hidden" id="stay-connected-toast">
+        <div class="toast-body">
+            <img src="https://ui-avatars.com/api/?name=User" id="stay-connected-img" style="width:48px; height:48px; border-radius:50%; object-fit:cover;">
+            <div>
+                <h4 style="margin:0 0 4px 0;">Connect with <span id="stay-connected-name" class="text-primary">User</span>?</h4>
+                <p class="text-secondary" style="font-size:13px; margin:0;">Auto-skipping in <span id="stay-connected-timer">5</span>s</p>
+            </div>
+        </div>
+        <div class="toast-actions">
+            <button class="btn primary-pill full-width" id="btn-stay-connect">Send Request</button>
+            <button class="btn glass-btn" id="btn-stay-skip" style="width:100px;">Skip</button>
+        </div>
+    </div>
+    
+    <script type="module" src="script.js"></script>
+</body>
+</html>
